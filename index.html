@@ -15,7 +15,7 @@
     :root {
       color-scheme: light;
       --ink: #20342e;
-      --muted: #74817b;
+      --muted: #59665f;
       --green: #376f53;
       --green-dark: #28583f;
       --green-light: #eaf2e9;
@@ -102,12 +102,13 @@
     .stop-count { flex: none; color: var(--muted); font-size: 13px; font-weight: 600; }
     .search-row { margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
     .search-box { position: relative; flex: 1; max-width: 390px; }
-    .search-box svg { position: absolute; top: 13px; left: 14px; width: 18px; color: #8b9690; }
+    .search-box svg { position: absolute; top: 13px; left: 14px; width: 18px; color: #68756e; }
     .search-box input {
       width: 100%; padding: 11px 14px 11px 42px; border: 1px solid var(--line);
       border-radius: 12px; outline: none; background: white; color: var(--ink);
     }
     .search-box input:focus { border-color: #9eb99c; box-shadow: 0 0 0 3px rgba(88, 130, 88, .1); }
+    .search-box input::placeholder { color: #68756e; opacity: 1; }
     .route-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
     .stop-card {
       min-height: 122px; padding: 17px; display: flex; flex-direction: column; justify-content: space-between;
@@ -137,7 +138,7 @@
     .article-label .mini-icon { width: 30px; height: 30px; }
     .article-top h1 { margin: 14px 0 0; font-size: clamp(28px, 4vw, 38px); line-height: 1.2; letter-spacing: -.045em; }
     .article-body { padding: 29px 42px 36px; }
-    .article-body p { margin: 0 0 17px; color: #52615a; font-size: 16px; line-height: 1.85; }
+    .article-body p { margin: 0 0 17px; color: #3d4943; font-size: 16px; line-height: 1.85; }
     .article-body p:last-child { margin-bottom: 0; }
     .single-page .header-actions, .single-page .site-footer { display: none; }
     .single-page .page-view { margin-top: 42px; }
@@ -145,9 +146,6 @@
     #print-sheet { display: none; }
     .print-card { break-inside: avoid; border: 1px solid #dfe5dc; border-radius: 12px; padding: 14px; text-align: center; }
     .print-code { min-height: 150px; display: grid; place-items: center; }
-    .print-code img, .print-code canvas { width: 140px !important; height: 140px !important; }
-    .print-card strong { display: block; font-size: 16px; }
-    .print-card small { color: #59645d; overflow-wrap: anywhere; font-size: 9px; }
     @media (max-width: 850px) {
       .hero { grid-template-columns: 1.2fr .8fr; }
       .hero-copy { padding-left: 35px; }
@@ -183,21 +181,20 @@
       .article-card { border-radius: 18px; }
       .article-top { padding: 25px 23px 20px; }
       .article-body { padding: 23px; }
-      .article-body p { font-size: 15px; line-height: 1.75; }
+      .article-body p { font-size: 16px; line-height: 1.75; }
       .single-page .page-view { margin-top: 18px; }
     }
     @media print {
-      @page { margin: 12mm; }
+      @page { size: A4; margin: 0; }
       body { background: white; }
       body.printing-all > *:not(#print-sheet) { display: none !important; }
       body.printing-all #print-sheet { display: block; }
-      #print-sheet { color: #17251d; }
-      .print-heading { margin: 0 0 18px; font: 700 20px "Manrope", sans-serif; }
-      .print-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
-      .print-code { min-height: 130px; }
-      .print-code img, .print-code canvas { width: 118px !important; height: 118px !important; }
-      .print-card { padding: 8px; }
-      .print-card small { display: block; margin-top: 3px; }
+      #print-sheet { padding: 9mm; color: #17251d; }
+      .print-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 3mm; }
+      .print-card { min-height: 35mm; padding: 2mm; border-color: #6b756e; border-radius: 2mm; }
+      .print-code { width: 20mm; height: 20mm; min-height: 20mm; margin: 0 auto 2mm; display: block; }
+      .print-code img, .print-code canvas { display: block; width: 20mm !important; height: 20mm !important; }
+      .print-card strong { display: block; font: 700 8.5pt/1.2 "DM Sans", sans-serif; }
     }
   </style>
 </head>
@@ -482,10 +479,6 @@
     
     function buildPrintSheet() {
       printSheet.replaceChildren();
-      const heading = document.createElement("h1");
-      heading.className = "print-heading";
-      heading.textContent = "QR-коды маршрута «Энерго-успех»";
-      printSheet.append(heading);
       const grid = document.createElement("div");
       grid.className = "print-grid";
       routeStops.forEach(stop => {
@@ -496,9 +489,7 @@
         new QRCode(code, { text: pageUrl(stop.id), width: 150, height: 150, colorDark: "#20342e", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
         const title = document.createElement("strong");
         title.textContent = `${stopLabel(stop)}${stop.id === "start" || stop.id === "finish" ? "" : ` · ${stop.name}`}`;
-        const link = document.createElement("small");
-        link.textContent = pageUrl(stop.id);
-        card.append(code, title, link);
+        card.append(code, title);
         grid.append(card);
       });
       printSheet.append(grid);
