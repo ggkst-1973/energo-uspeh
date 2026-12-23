@@ -189,9 +189,20 @@
       body { background: white; }
       body.printing-all > *:not(#print-sheet) { display: none !important; }
       body.printing-all #print-sheet { display: block; }
-      #print-sheet { padding: 9mm; color: #17251d; }
-      .print-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 3mm; }
-      .print-card { min-height: 35mm; padding: 2mm; border-color: #6b756e; border-radius: 2mm; }
+      #print-sheet { color: #17251d; }
+      .print-page {
+        width: 210mm; height: 297mm; padding: 10mm 9mm; overflow: hidden;
+        break-after: page; page-break-after: always;
+      }
+      .print-page:last-child { break-after: auto; page-break-after: auto; }
+      .print-grid {
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-content: start; column-gap: 6mm; row-gap: 8mm;
+      }
+      .print-card {
+        min-height: 42mm; padding: 2mm; border-color: #6b756e; border-radius: 2mm;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+      }
       .print-code { width: 20mm; height: 20mm; min-height: 20mm; margin: 0 auto 2mm; display: block; }
       .print-code img, .print-code canvas { display: block; width: 20mm !important; height: 20mm !important; }
       .print-card strong { display: block; font: 700 8.5pt/1.2 "DM Sans", sans-serif; }
@@ -479,20 +490,25 @@
     
     function buildPrintSheet() {
       printSheet.replaceChildren();
-      const grid = document.createElement("div");
-      grid.className = "print-grid";
-      routeStops.forEach(stop => {
-        const card = document.createElement("div");
-        card.className = "print-card";
-        const code = document.createElement("div");
-        code.className = "print-code";
-        new QRCode(code, { text: pageUrl(stop.id), width: 150, height: 150, colorDark: "#20342e", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
-        const title = document.createElement("strong");
-        title.textContent = `${stopLabel(stop)}${stop.id === "start" || stop.id === "finish" ? "" : ` · ${stop.name}`}`;
-        card.append(code, title);
-        grid.append(card);
+      [routeStops.slice(0, 20), routeStops.slice(20)].forEach(pageStops => {
+        const page = document.createElement("section");
+        page.className = "print-page";
+        const grid = document.createElement("div");
+        grid.className = "print-grid";
+        pageStops.forEach(stop => {
+          const card = document.createElement("div");
+          card.className = "print-card";
+          const code = document.createElement("div");
+          code.className = "print-code";
+          new QRCode(code, { text: pageUrl(stop.id), width: 150, height: 150, colorDark: "#20342e", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+          const title = document.createElement("strong");
+          title.textContent = `${stopLabel(stop)}${stop.id === "start" || stop.id === "finish" ? "" : ` · ${stop.name}`}`;
+          card.append(code, title);
+          grid.append(card);
+        });
+        page.append(grid);
+        printSheet.append(page);
       });
-      printSheet.append(grid);
     }
 
     function printCodes() {
